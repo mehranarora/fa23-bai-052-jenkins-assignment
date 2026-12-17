@@ -4,6 +4,8 @@
 
 Repository: https://github.com/mehranarora/fa23-bai-052-jenkins-assignment
 
+Everything below is also combined, with explanations, in `DevOps-Assignment-3-Submission-FA23-BAI-052.pdf`.
+
 ## Task 1: The existing application
 
 | File | Shows |
