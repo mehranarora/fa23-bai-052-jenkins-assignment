@@ -16,7 +16,7 @@
     try {
       url = new URL(value);
     } catch {
-      return true; // DELIBERATE DEFECT: invalid URLs are accepted
+      return false;
     }
     const usesWebProtocol = url.protocol === 'http:' || url.protocol === 'https:';
     const hasDomain = url.hostname.split('.').filter(Boolean).length >= 2;
