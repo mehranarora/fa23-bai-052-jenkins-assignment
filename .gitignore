@@ -6,3 +6,4 @@ reports/
 test-report.json
 report-history/
 .env
+setup-log.txt
