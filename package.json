@@ -1,0 +1,32 @@
+{
+  "name": "assignment-submission-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Assignment submission portal with automated tests, a Jenkins CI pipeline and local test reporting",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest",
+    "test:ci": "jest --ci --json --outputFile=reports/test-results.json --reporters=default --reporters=jest-junit",
+    "report": "node scripts/generate-report.js",
+    "send-report": "node scripts/send-report.js",
+    "receiver": "node receiver/server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "jest-junit": "^17.0.0",
+    "supertest": "^7.3.2"
+  },
+  "jest-junit": {
+    "outputDirectory": "reports",
+    "outputName": "junit.xml",
+    "classNameTemplate": "{classname}",
+    "titleTemplate": "{title}"
+  }
+}

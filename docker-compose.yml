@@ -1,0 +1,57 @@
+# Jenkins Controller + Agent for fa23-bai-052, each in its own container with
+# CPU and memory limits and its own persistent volume.
+# Start with:  powershell -ExecutionPolicy Bypass -File jenkins\setup.ps1
+name: fa23-bai-052-jenkins
+
+services:
+  jenkins-controller:
+    build: ./jenkins/controller
+    image: fa23-bai-052/jenkins-controller:lts
+    container_name: fa23-bai-052-jenkins-controller
+    hostname: fa23-bai-052-jenkins-controller
+    restart: unless-stopped
+    ports:
+      - "8080:8080"           # Jenkins web UI on http://localhost:8080
+    environment:
+      JENKINS_ADMIN_ID: ${JENKINS_ADMIN_ID:-admin}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?Set JENKINS_ADMIN_PASSWORD in .env}
+      REPO_URL: ${REPO_URL:?Set REPO_URL in .env}
+    volumes:
+      - fa23-bai-052-jenkins-home:/var/jenkins_home
+    networks:
+      - fa23-bai-052-jenkins-network
+    cpus: 1.5
+    mem_limit: 2g
+
+  jenkins-agent:
+    build: ./jenkins/agent
+    image: fa23-bai-052/jenkins-agent:latest
+    container_name: fa23-bai-052-jenkins-agent
+    hostname: fa23-bai-052-jenkins-agent
+    restart: unless-stopped
+    depends_on:
+      - jenkins-controller
+    environment:
+      JENKINS_URL: http://fa23-bai-052-jenkins-controller:8080
+      JENKINS_AGENT_NAME: fa23-bai-052-linux
+      JENKINS_SECRET: ${AGENT_SECRET:-}
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+    # Lets the agent reach the report receiver running on the host computer.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - fa23-bai-052-agent-workspace:/home/jenkins/agent
+    networks:
+      - fa23-bai-052-jenkins-network
+    cpus: 1.0
+    mem_limit: 1g
+
+volumes:
+  fa23-bai-052-jenkins-home:
+    name: fa23-bai-052-jenkins-home
+  fa23-bai-052-agent-workspace:
+    name: fa23-bai-052-agent-workspace
+
+networks:
+  fa23-bai-052-jenkins-network:
+    name: fa23-bai-052-jenkins-network

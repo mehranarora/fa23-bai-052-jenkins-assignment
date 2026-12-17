@@ -1,0 +1,77 @@
+# Configuration as Code for the fa23-bai-052 Jenkins Controller.
+# Values in ${...} come from environment variables set in docker-compose.yml.
+jenkins:
+  systemMessage: >-
+    fa23-bai-052 Jenkins Controller: schedules builds and keeps job history.
+    Built-in executors = 0, so every build runs on agent fa23-bai-052-linux.
+
+  # The Controller itself never runs builds.
+  numExecutors: 0
+  mode: EXCLUSIVE
+
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          name: "fa23-bai-052 admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+  # Inbound agents connect to this TCP port inside the Docker network.
+  slaveAgentPort: 50000
+
+  nodes:
+    - permanent:
+        name: "fa23-bai-052-linux"
+        nodeDescription: "Jenkins Agent in Docker container fa23-bai-052-jenkins-agent"
+        labelString: "fa23-bai-052-linux linux"
+        numExecutors: 1
+        remoteFS: "/home/jenkins/agent"
+        mode: EXCLUSIVE
+        retentionStrategy: "always"
+        launcher:
+          inbound:
+            workDirSettings:
+              disabled: false
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+
+security:
+  globalJobDslSecurityConfiguration:
+    useScriptSecurity: false
+
+jobs:
+  - script: |
+      pipelineJob('fa23-bai-052-assignment-pipeline') {
+        description('CI pipeline for the Assignment Submission Portal (fa23-bai-052). Runs the Jenkinsfile from GitHub on agent fa23-bai-052-linux.')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM {
+                scmpoll_spec('H/2 * * * *')
+              }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('${REPO_URL}')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }

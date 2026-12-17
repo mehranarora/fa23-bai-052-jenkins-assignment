@@ -1,0 +1,8 @@
+node_modules/
+data/
+_site/
+test-results.json
+reports/
+test-report.json
+report-history/
+.env
