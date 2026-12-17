@@ -6,7 +6,7 @@
 # Run from the project folder:
 #   powershell -ExecutionPolicy Bypass -File jenkins\setup.ps1
 param(
-    [string]$RepoUrl = 'https://github.com/GITHUB_USERNAME/fa23-bai-052-jenkins-assignment.git'
+    [string]$RepoUrl = 'https://github.com/mehranarora/fa23-bai-052-jenkins-assignment.git'
 )
 
 $ErrorActionPreference = 'Stop'
